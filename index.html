@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oxygen Cylinder Rental System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: #0a0a1a;
+            color: white;
+            overflow-x: hidden;
+        }
+
+        /* Animated background */
+        .bg-animation {
+            position: fixed; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 0;
+            background: linear-gradient(135deg, #0a0a1a 0%, #0d1b3e 50%, #0a1628 100%);
+        }
+
+        .bubble {
+            position: absolute; border-radius: 50%;
+            background: rgba(44, 123, 229, 0.08);
+            animation: float 8s infinite ease-in-out;
+        }
+        .bubble:nth-child(1){ width:80px; height:80px; left:10%; top:20%; animation-delay:0s; }
+        .bubble:nth-child(2){ width:120px; height:120px; left:80%; top:10%; animation-delay:2s; }
+        .bubble:nth-child(3){ width:60px; height:60px; left:50%; top:60%; animation-delay:4s; }
+        .bubble:nth-child(4){ width:100px; height:100px; left:20%; top:70%; animation-delay:1s; }
+        .bubble:nth-child(5){ width:150px; height:150px; left:70%; top:50%; animation-delay:3s; }
+        .bubble:nth-child(6){ width:40px; height:40px; left:35%; top:30%; animation-delay:5s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); opacity: 0.5; }
+            50% { transform: translateY(-30px) scale(1.1); opacity: 1; }
+        }
+
+        /* Navbar */
+        .navbar {
+            position: relative; z-index: 10;
+            display: flex; justify-content: space-between;
+            align-items: center; padding: 20px 50px;
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+        .nav-logo {
+            display: flex; align-items: center; gap: 12px;
+            font-size: 20px; font-weight: bold;
+        }
+        .logo-icon {
+            width: 42px; height: 42px;
+            background: linear-gradient(135deg, #2c7be5, #00d4ff);
+            border-radius: 10px;
+            display: flex; align-items: center;
+            justify-content: center; font-size: 22px;
+        }
+        .nav-links { display: flex; gap: 15px; }
+        .nav-links a {
+            color: rgba(255,255,255,0.7); text-decoration: none;
+            font-size: 14px; padding: 8px 18px; border-radius: 20px;
+            transition: all 0.3s;
+        }
+        .nav-links a:hover { color: white; background: rgba(255,255,255,0.1); }
+        .nav-links .btn-nav {
+            background: linear-gradient(135deg, #2c7be5, #00d4ff);
+            color: white !important; font-weight: bold;
+        }
+        .nav-links .btn-nav:hover { transform: scale(1.05); box-shadow: 0 5px 20px rgba(44,123,229,0.4); }
+
+        /* Hero Section */
+        .hero {
+            position: relative; z-index: 5;
+            min-height: 90vh;
+            display: flex; align-items: center;
+            justify-content: center; text-align: center;
+            padding: 60px 20px;
+        }
+        .hero-content { max-width: 800px; }
+
+        .hero-badge {
+            display: inline-block;
+            background: rgba(44,123,229,0.2);
+            border: 1px solid rgba(44,123,229,0.5);
+            color: #00d4ff; padding: 8px 20px;
+            border-radius: 30px; font-size: 13px;
+            margin-bottom: 25px;
+            animation: fadeInDown 0.8s ease;
+        }
+
+        .hero h1 {
+            font-size: 58px; font-weight: 800;
+            line-height: 1.2; margin-bottom: 20px;
+            animation: fadeInUp 1s ease;
+        }
+        .hero h1 span {
+            background: linear-gradient(135deg, #2c7be5, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 18px; color: rgba(255,255,255,0.65);
+            margin-bottom: 40px; line-height: 1.7;
+            animation: fadeInUp 1.2s ease;
+        }
+
+        .hero-buttons {
+            display: flex; gap: 15px; justify-content: center;
+            flex-wrap: wrap; animation: fadeInUp 1.4s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2c7be5, #00d4ff);
+            color: white; padding: 16px 40px;
+            border: none; border-radius: 50px;
+            font-size: 16px; font-weight: bold;
+            text-decoration: none; cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 5px 25px rgba(44,123,229,0.4);
+        }
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 35px rgba(44,123,229,0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.08);
+            color: white; padding: 16px 40px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 50px; font-size: 16px;
+            font-weight: bold; text-decoration: none;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-3px);
+        }
+
+        /* Stats */
+        .stats {
+            display: flex; justify-content: center;
+            gap: 50px; margin-top: 60px; flex-wrap: wrap;
+            animation: fadeInUp 1.6s ease;
+        }
+        .stat { text-align: center; }
+        .stat h3 {
+            font-size: 36px; font-weight: 800;
+            background: linear-gradient(135deg, #2c7be5, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .stat p { color: rgba(255,255,255,0.5); font-size: 13px; margin-top: 4px; }
+
+        /* Features Section */
+        .features {
+            position: relative; z-index: 5;
+            padding: 80px 50px; text-align: center;
+        }
+        .section-title {
+            font-size: 38px; font-weight: 700;
+            margin-bottom: 12px;
+        }
+        .section-title span {
+            background: linear-gradient(135deg, #2c7be5, #00d4ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .section-sub {
+            color: rgba(255,255,255,0.5);
+            margin-bottom: 50px; font-size: 16px;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px; max-width: 1100px; margin: 0 auto;
+        }
+        .feature-card {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px; padding: 30px 25px;
+            transition: all 0.3s; text-align: left;
+        }
+        .feature-card:hover {
+            transform: translateY(-8px);
+            background: rgba(44,123,229,0.1);
+            border-color: rgba(44,123,229,0.3);
+            box-shadow: 0 20px 40px rgba(44,123,229,0.15);
+        }
+        .feature-icon {
+            width: 55px; height: 55px;
+            background: linear-gradient(135deg, #2c7be5, #00d4ff);
+            border-radius: 14px; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 26px; margin-bottom: 18px;
+        }
+        .feature-card h4 { font-size: 17px; margin-bottom: 10px; }
+        .feature-card p { color: rgba(255,255,255,0.5); font-size: 14px; line-height: 1.6; }
+
+        /* How it works */
+        .steps {
+            position: relative; z-index: 5;
+            padding: 60px 50px; text-align: center;
+            background: rgba(255,255,255,0.02);
+        }
+        .steps-grid {
+            display: flex; justify-content: center;
+            gap: 30px; flex-wrap: wrap; margin-top: 50px;
+        }
+        .step-item { width: 200px; text-align: center; }
+        .step-num {
+            width: 60px; height: 60px;
+            background: linear-gradient(135deg, #2c7be5, #00d4ff);
+            border-radius: 50%; display: flex;
+            align-items: center; justify-content: center;
+            font-size: 22px; font-weight: bold;
+            margin: 0 auto 15px;
+        }
+        .step-item h4 { font-size: 15px; margin-bottom: 8px; }
+        .step-item p { color: rgba(255,255,255,0.5); font-size: 13px; }
+
+        /* CTA Section */
+        .cta {
+            position: relative; z-index: 5;
+            padding: 80px 50px; text-align: center;
+        }
+        .cta-box {
+            background: linear-gradient(135deg,
+                rgba(44,123,229,0.2), rgba(0,212,255,0.1));
+            border: 1px solid rgba(44,123,229,0.3);
+            border-radius: 24px; padding: 60px 40px;
+            max-width: 700px; margin: 0 auto;
+        }
+        .cta-box h2 { font-size: 36px; margin-bottom: 15px; }
+        .cta-box p {
+            color: rgba(255,255,255,0.6);
+            margin-bottom: 30px; font-size: 16px;
+        }
+
+        /* Footer */
+        .footer {
+            position: relative; z-index: 5;
+            text-align: center; padding: 25px;
+            color: rgba(255,255,255,0.3); font-size: 13px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        /* Animations */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Pulse animation for logo */
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(44,123,229,0.4); }
+            50% { box-shadow: 0 0 0 15px rgba(44,123,229,0); }
+        }
+        .logo-icon { animation: pulse 2s infinite; }
+
+        /* Counter animation */
+        .counter { display: inline-block; }
+    </style>
+</head>
+<body>
+
+<!-- Animated Background -->
+<div class="bg-animation">
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+    <div class="bubble"></div>
+</div>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="nav-logo">
+        <div class="logo-icon">🫁</div>
+        <span>OxyRental</span>
+    </div>
+    <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="login.jsp">Login</a>
+        <a href="signup.jsp" class="btn-nav">Get Started →</a>
+    </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+    <div class="hero-content">
+        <div class="hero-badge">
+            🏥 Trusted Oxygen Cylinder Rental Platform
+        </div>
+        <h1>
+            Oxygen Cylinders<br>
+            <span>Delivered to Your Door</span>
+        </h1>
+        <p>
+            Book medical & industrial oxygen cylinders online in minutes.
+            Real-time tracking, AI-powered recommendations,
+            and instant delivery across Tamil Nadu.
+        </p>
+        <div class="hero-buttons">
+            <a href="signup.jsp" class="btn-primary">
+                🚀 Book a Cylinder Now
+            </a>
+            <a href="login.jsp" class="btn-secondary">
+                🔓 Login to Account
+            </a>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat">
+                <h3><span class="counter" data-target="500">0</span>+</h3>
+                <p>Happy Customers</p>
+            </div>
+            <div class="stat">
+                <h3><span class="counter" data-target="1000">0</span>+</h3>
+                <p>Cylinders Delivered</p>
+            </div>
+            <div class="stat">
+                <h3><span class="counter" data-target="24">0</span>/7</h3>
+                <p>Support Available</p>
+            </div>
+            <div class="stat">
+                <h3><span class="counter" data-target="99">0</span>%</h3>
+                <p>Satisfaction Rate</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features -->
+<section class="features" id="features">
+    <p class="hero-badge" style="margin-bottom:15px;">✨ Everything You Need</p>
+    <h2 class="section-title">Why Choose <span>OxyRental?</span></h2>
+    <p class="section-sub">Complete cylinder rental management at your fingertips</p>
+
+    <div class="features-grid">
+        <div class="feature-card">
+            <div class="feature-icon">🫁</div>
+            <h4>Medical & Industrial</h4>
+            <p>Wide range of medical and industrial oxygen cylinders in multiple sizes at competitive prices.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🚚</div>
+            <h4>Real-time Tracking</h4>
+            <p>Track your cylinder delivery live with timeline status and Google Maps integration.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💳</div>
+            <h4>Easy Payments</h4>
+            <p>Pay using GPay, PhonePe, Paytm, UPI, Card or Net Banking — fast and secure.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">🤖</div>
+            <h4>AI Price Suggester</h4>
+            <p>Our AI recommends the best price and discount based on your rental duration.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">💬</div>
+            <h4>24/7 AI Chatbot</h4>
+            <p>OxyBot assistant answers all your questions about cylinders, booking and delivery instantly.</p>
+        </div>
+        <div class="feature-card">
+            <div class="feature-icon">📊</div>
+            <h4>Smart Analytics</h4>
+            <p>AI-powered demand prediction and analytics dashboard for smart inventory management.</p>
+        </div>
+    </div>
+</section>
+
+<!-- How it works -->
+<section class="steps" id="how">
+    <p class="hero-badge" style="margin-bottom:15px;">🔄 Simple Process</p>
+    <h2 class="section-title">How It <span>Works</span></h2>
+    <p class="section-sub">Get your cylinder in 4 easy steps</p>
+    <div class="steps-grid">
+        <div class="step-item">
+            <div class="step-num">1</div>
+            <h4>Create Account</h4>
+            <p>Sign up for free in under a minute</p>
+        </div>
+        <div class="step-item">
+            <div class="step-num">2</div>
+            <h4>Choose Cylinder</h4>
+            <p>Browse and select from available cylinders</p>
+        </div>
+        <div class="step-item">
+            <div class="step-num">3</div>
+            <h4>Make Payment</h4>
+            <p>Pay securely via UPI, Card or Cash</p>
+        </div>
+        <div class="step-item">
+            <div class="step-num">4</div>
+            <h4>Get Delivery</h4>
+            <p>Track live and receive at your door</p>
+        </div>
+    </div>
+</section>
+
+<!-- CTA -->
+<section class="cta">
+    <div class="cta-box">
+        <h2>Ready to Get Started? 🚀</h2>
+        <p>Join hundreds of customers who trust OxyRental for their oxygen cylinder needs.</p>
+        <div style="display:flex; gap:15px; justify-content:center; flex-wrap:wrap;">
+            <a href="signup.jsp" class="btn-primary">
+                Create Free Account
+            </a>
+            <a href="adminLogin.jsp" class="btn-secondary">
+                🔐 Admin Login
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<div class="footer">
+    <p>🫁 OxyRental — Oxygen Cylinder Rental Management System</p>
+    <p style="margin-top:5px;">
+        Built with ❤️ using Java Servlets, JSP & MySQL |
+        Final Year Project 2026
+    </p>
+</div>
+
+<script>
+    // Counter animation
+    function animateCounters() {
+        var counters = document.querySelectorAll('.counter');
+        counters.forEach(function(counter) {
+            var target = parseInt(counter.getAttribute('data-target'));
+            var count = 0;
+            var increment = target / 60;
+            var timer = setInterval(function() {
+                count += increment;
+                if(count >= target) {
+                    counter.innerText = target;
+                    clearInterval(timer);
+                } else {
+                    counter.innerText = Math.floor(count);
+                }
+            }, 30);
+        });
+    }
+
+    // Start counter when page loads
+    window.addEventListener('load', function() {
+        setTimeout(animateCounters, 500);
+    });
+
+    // Smooth scroll
+    document.querySelectorAll('a[href^="#"]').forEach(function(anchor) {
+        anchor.addEventListener('click', function(e) {
+            e.preventDefault();
+            var target = document.querySelector(this.getAttribute('href'));
+            if(target) target.scrollIntoView({ behavior: 'smooth' });
+        });
+    });
+
+    // Scroll reveal animation
+    window.addEventListener('scroll', function() {
+        var cards = document.querySelectorAll('.feature-card, .step-item');
+        cards.forEach(function(card) {
+            var rect = card.getBoundingClientRect();
+            if(rect.top < window.innerHeight - 100) {
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            }
+        });
+    });
+
+    // Initial state for scroll reveal
+    document.querySelectorAll('.feature-card, .step-item').forEach(function(card) {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(30px)';
+        card.style.transition = 'all 0.6s ease';
+    });
+</script>
+</body>
+</html>
